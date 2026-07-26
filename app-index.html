@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B0F1A" />
+
+    <!-- Makes "Agregar a Inicio" open full-screen like a real app on iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Chloe Nutri Fit" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+
+    <title>Chloe Nutri Fit AI</title>
+
+    <!-- Shows any error directly on screen instead of a blank page -->
+    <script>
+      function showFatalError(title, detail) {
+        var root = document.getElementById('root');
+        var appIsRunning = root && root.childNodes.length > 0;
+        if (appIsRunning) {
+          console.error(title, detail);
+          var banner = document.createElement('div');
+          banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a1620;color:#ff8a8a;padding:10px 14px;font:12px ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;';
+          banner.textContent = '⚠️ ' + title + ': ' + String(detail).split('\n')[0] + '  ';
+          var closeBtn = document.createElement('span');
+          closeBtn.textContent = '✕';
+          closeBtn.style.cssText = 'cursor:pointer;font-weight:bold;padding:0 6px;';
+          closeBtn.onclick = function () { banner.remove(); };
+          banner.appendChild(closeBtn);
+          document.body.appendChild(banner);
+          return;
+        }
+        document.body.innerHTML =
+          '<pre style="color:#ff8a8a;background:#0B0F1A;padding:20px;white-space:pre-wrap;' +
+          'word-break:break-word;font-size:14px;font-family:ui-monospace,monospace;line-height:1.5;">' +
+          '⚠️ ' + title + '\n\n' + detail + '</pre>';
+      }
+      window.addEventListener('error', function (e) {
+        var msg = e.message || 'Error desconocido';
+        var note = msg === 'Script error.' ? '\n\n(El navegador oculta el detalle porque viene de un script externo.)' : '';
+        showFatalError('Error', msg + note + '\n\nArchivo: ' + (e.filename || '?') + '\nLínea: ' + (e.lineno || '?'));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var reason = e.reason;
+        showFatalError('Error (promesa)', (reason && (reason.stack || reason.message || reason)) || String(reason));
+      });
+      setTimeout(function () {
+        var root = document.getElementById('root');
+        if (root && root.childNodes.length === 0) {
+          showFatalError('La app no cargó', 'Pasaron varios segundos y #root sigue vacío, sin error capturado.\n\nManda captura de esta pantalla.');
+        }
+      }, 6000);
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+      }
+    </script>
+
+    <!-- Tailwind is compiled into the build now (see index.css + tailwind.config.js) — no runtime CDN dependency for styling. -->
+  </head>
+  <body style="margin:0;background:#0B0F1A;">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

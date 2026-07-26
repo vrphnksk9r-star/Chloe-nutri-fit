@@ -1,0 +1,66 @@
+name: Build and deploy Chloe Nutri Fit
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Reconstruir carpetas del proyecto
+        run: |
+          mkdir -p src public
+          cp app-index.html index.html
+          cp App.jsx src/App.jsx
+          cp main.jsx src/main.jsx
+          cp index.css src/index.css
+          cp storage-shim.js src/storage-shim.js
+          cp manifest.webmanifest public/manifest.webmanifest
+          cp sw.js public/sw.js
+          cp icon-192.png public/icon-192.png
+          cp icon-512.png public/icon-512.png
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Compilar aplicación
+        run: npm run build
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir build
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
